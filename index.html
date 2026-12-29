@@ -860,9 +860,57 @@ body:is([data-scene=world],[data-scene=boat],[data-scene=cover]) :is(#bar,.field
 @media(max-width:520px){body.foreign .fieldTab{max-width:calc(100% - 51px)}body.foreign .fieldTab button.hudBtn{font-size:14px;padding:7px 8px}body.foreign .fieldTab .hudBtn:not(.lightShortcut) .ic{display:none}body.foreign .lightShortcut span{display:none}.lightShortcut{justify-content:center}.fieldTab .lightShortcut{min-width:42px}body[data-mode=elder] .fieldTab .hudBtn{font-size:17px;padding-inline:8px}body[data-mode=elder] .fieldTab .hudBtn:not(.lightShortcut) .ic{display:none}}
 @media(max-height:530px) and (min-width:550px){body .location5 .fieldTab{max-width:calc(100% - 170px)}body .location5 .fieldTab .hudBtn{font-size:15px;padding:9px;min-height:40px}body .location5 .fieldTab .hudBtn:not(.lightShortcut) .ic{display:none}}
 body[data-mode=elder] .skyPicker :is(p,.skyOpt strong){font-size:var(--sen)}body[data-mode=elder] .skyPicker .skies{gap:12px}
-@media(max-width:460px){body[data-mode=elder] .skyPicker .skies{grid-template-columns:1fr}body[data-mode=elder] .skyOpt{flex-direction:row;align-items:center;justify-content:flex-start;gap:18px}body[data-mode=elder] .skyPic{width:75px}}
 #fixStatus:not(:empty){margin-top:6px;padding:9px;background:#fff9e4;border-radius:6px}.accuracyTip{font-size:16px;color:#673e1d;padding:8px;background:#f9efd1}.altPoint{display:block;font-weight:500;padding:4px 0}.fieldAlert{padding:12px 16px;border:2px solid #cdb071;background:#fff5d4;border-radius:12px;margin-bottom:12px}
 
+/* Keep the senior light picker usable at all three reading sizes. */
+.skyBrief{display:none}
+@media (max-width:740px),(max-height:740px){
+ body[data-mode=elder] #panel.skyDialog[open]{animation:none}
+ body[data-mode=elder] #panel.skyDialog>.iconBtn{position:absolute;float:none;top:8px;right:10px;margin:0;width:44px;height:44px}
+ body[data-mode=elder] #panel.skyDialog .skyPicker{padding:8px 15px 12px}
+ body[data-mode=elder] .skyPicker>.tag{display:none}
+ body[data-mode=elder] .skyPicker h2{display:flex;align-items:center;min-height:44px;line-height:1.28;margin:0;padding:0 48px 0 2px}
+ body[data-mode=elder] #panel.skyDialog p{margin:6px 0 12px;line-height:1.35}
+ body[data-mode=elder] .skyPicker .skies{margin:10px 0 0;gap:10px}
+ body[data-mode=elder] .skyOpt{position:relative;justify-content:flex-start;padding:4px;gap:4px}
+ body[data-mode=elder] .skyOpt strong{flex:1;min-width:0;line-height:1.2;overflow-wrap:anywhere}
+ body[data-mode=elder] .skyOpt strong .ic{position:absolute;z-index:1;top:8px;left:8px;height:26px;width:26px;color:#fff;background:#12553e;padding:3px;border:2px solid #fffcf0;border-radius:50%}
+ body[data-mode=elder] .skyPicker .inline.big{margin-top:10px;padding:5px;line-height:1.24;background:#e9ebdd}
+}
+@media (max-height:699px),(max-width:355px) and (max-height:760px){
+ body[data-mode=elder] .skyPicker .skyHelp{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+ body[data-mode=elder] .skyPicker .skyBrief{display:inline}
+}
+@media (max-height:539px){
+ body[data-mode=elder] #panel.skyDialog p{margin:0}
+ body[data-mode=elder] .skyPicker .skyBrief{display:none}
+}
+@media (max-width:459px),(max-width:519px) and (min-height:420px){
+ body[data-mode=elder] .skyPicker .skies{grid-template-columns:minmax(0,1fr)}
+ body[data-mode=elder] .skyOpt{flex-direction:row;align-items:center;gap:clamp(9px,3vw,16px)}
+ body[data-mode=elder] .skyOpt strong{justify-content:flex-start;text-align:left}
+ body[data-mode=elder] .skyPic{flex:none;width:clamp(56px,19vw,80px)}
+ body[data-mode=elder] .skyOpt strong .ic{position:static;flex:none;margin:0 4px 0 auto}
+}
+@media (max-width:360px){
+ body[data-mode=elder]:lang(fil) .skyOpt strong .ic{position:absolute;left:4px;top:auto;bottom:4px}
+}
+@media (min-width:520px) and (max-width:740px),(min-width:520px) and (max-height:740px),(min-width:460px) and (max-height:419px){
+ body[data-mode=elder] .skyPic{aspect-ratio:auto;height:clamp(42px,18vh,126px);height:clamp(42px,18dvh,126px)}
+ body[data-mode=elder] .skyPic .twin{height:65%;bottom:20%}
+ body[data-mode=elder] .skyPic span{max-width:4.5vh}
+ body[data-mode=elder]:lang(fil) .skyPicker .skies{grid-template-columns:1fr minmax(180px,1.65fr) 1.23fr}
+ body[data-mode=elder]:lang(en) .skyPicker .skies{grid-template-columns:1fr 1fr minmax(170px,1.32fr)}
+}
+@media (max-height:355px){
+ body[data-mode=elder] #panel.skyDialog .skyPicker{padding:8px 12px}
+ body[data-mode=elder] .skyPicker .skies{margin-top:6px;gap:7px}
+ body[data-mode=elder] .skyPicker .inline.big{margin-top:6px}
+ body[data-mode=elder] .skyPic{width:48px}
+}
+@media (max-height:355px) and (min-width:460px){
+ body[data-mode=elder] .skyPic{width:100%;height:clamp(32px,calc(100dvh - 240px),56px)}
+}
 .pierMap,.pierSign,.pierRow i{background:#ffd878;color:#163f3a;box-shadow:0 0 0 1px #714321,0 3px 9px #2c1e0d44;display:flex;align-items:center;justify-content:center;border:2px solid #fff7d4;border-radius:30px}
 .pierMap{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;width:clamp(30px,4.9cqw,46px);padding:3px;z-index:1}
 .pierMap .ic{width:100%;height:100%;stroke-width:2.2}.pierMap:before{content:"";position:absolute;inset:-6px}
@@ -9539,6 +9587,15 @@ const dictionary={
   "Ilaw",
   "光",
   "빛"
+ ],
+ "skyProgress": [
+  "探索進度不變。",
+  "Progress stays the same.",
+  "Progres tetap tersimpan.",
+  "Tiến trình không đổi.",
+  "Tuloy ang iyong laro.",
+  "進み具合はそのまま。",
+  "진행은 그대로예요."
  ],
  "selectSky": [
   "選擇光影，立即回到公園。探索進度不變。",
@@ -21651,8 +21708,8 @@ function chooseLight(){
  const options=timesOfDay.map((mode,i)=>btn('sun:'+i,
   `<div class="skyPic" aria-hidden="true"><span></span>${lines()}<i></i></div><strong>${L(mode)}${i===game.sun?ic('check'):''}</strong>`,
   'skyOpt sky'+i,`aria-pressed="${game.sun===i}"`)).join('');
- popup(`<div class="inner skyPicker"><div class="tag">${ic('crescent')} TAICHUNG PARK</div><h2>${L('light3')}</h2><p>${L('selectSky')}</p>
- <div class="skies">${options}</div>${action('close',T('back'),'inline big','back')}</div>`,'quizDialog','sky')
+ popup(`<div class="inner skyPicker"><div class="tag">${ic('crescent')} TAICHUNG PARK</div><h2>${L('light3')}</h2><p><span class="skyHelp">${L('selectSky')}</span><span class="skyBrief" aria-hidden="true">${L('skyProgress')}</span></p>
+ <div class="skies">${options}</div>${action('close',T('back'),'inline big','back')}</div>`,'quizDialog skyDialog','sky')
 }
 function updateLight(){
  const b=$('.lightShortcut');

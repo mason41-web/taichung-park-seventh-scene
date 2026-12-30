@@ -3597,6 +3597,59 @@ body[data-mode=elder] .inkWon{font-size:var(--sen)}
  body[data-mode=elder] #panel .inner.localReset .resetActions{margin-top:6px}
  body[data-mode=elder] #panel .inner.localReset .resetInk{padding-block:5px}
 }
+/* Each brush mark has a full touch target, also reachable with the keyboard. */
+.siteLayer .inkPin{position:absolute;top:0;left:0;pointer-events:auto;border-radius:35%;transition:none;padding:0;min-height:0;min-width:0;display:grid;place-items:center}
+.siteLayer .inkPin[hidden]{display:none}
+.inkPin canvas,.inkReview canvas{display:block;width:100%;height:auto;pointer-events:none}
+.inkPin canvas{filter:drop-shadow(0 1px 1px #fff4bc)}
+.inkPin:focus-visible{outline:3px solid #ffdb75;background:#fff3bf85;box-shadow:0 0 0 5px #153c35}
+@media(hover:hover){.inkPin:hover canvas{filter:drop-shadow(0 0 4px #ffec92) brightness(1.24);transform:scale(1.13)}}
+@media(prefers-reduced-motion:no-preference){
+ .inkBloom canvas{animation:inkSpread 1.1s ease-out both}
+ @keyframes inkSpread{
+  0%{clip-path:ellipse(2% 5% at 43% 54%);opacity:.25;filter:blur(3px)}
+  45%{clip-path:ellipse(40% 52% at 46% 51%);opacity:1;filter:blur(.6px) drop-shadow(0 0 5px #fff2a5)}
+  100%{clip-path:ellipse(76% 78% at 50% 50%);filter:drop-shadow(0 1px 1px #fff4bc)}
+ }
+}
+.inkWelcome{display:flex;align-items:center;color:var(--ink5);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.inkWelcome b{color:#834324}
+.inkShortcut{display:flex;align-items:center;gap:8px;min-height:44px;text-align:left;line-height:inherit}
+.inkShortcut canvas{width:46px;height:auto;flex:none}
+.inkShortcut span{text-wrap:balance}
+.inkShortcut:hover span{text-decoration:underline;text-underline-offset:.19em}
+.inkWelcome .iconBtn{flex:none;min-width:44px;min-height:44px}
+.inkWelcome{margin:0 10px;padding:2px 0;border-bottom:1px solid #b89f69;justify-content:space-between;gap:8px}
+.inkWelcome + .guidance #guideText .wishLine{display:none}
+.inkWelcome + .guidance{padding-block:6px}
+.inkWelcome + .guidance .allyIcon small{display:none}
+.inkWelcome + .guidance .allyIcon .portrait5{width:42px}
+.inkWelcome + .guidance #guideText .destination small{display:none}
+@media(max-height:680px){
+ .inkWelcome + .guidance .allyIcon{display:none}
+ .fieldPanel .inkWelcome{line-height:1.33;margin-inline:8px}
+ .inkWelcome+.guidance #guideActions{margin-top:3px}
+}
+.inkReview header{background:none;padding-block:5px 10px;border-color:#d1b583}
+body[data-mode=elder] .inkWelcome{font-size:20px}
+.inkReview{overflow-wrap:anywhere;background:linear-gradient(#f8edcc,#fffdf5 32%)}
+.inkReview header{display:flex;align-items:center;gap:12px;padding-right:32px;margin-bottom:17px}
+.inkReview header b,.inkReview .inkReply b{color:#88491e}
+.inkReview header canvas{width:clamp(58px,17vw,88px);flex:none}
+.inkReview .inkReply{padding:12px 16px;border-left:3px solid #c79753;background:#fff7e1}
+.inkReview .inkReply p,.inkReview .inkHistory p{margin:.3em 0 0;line-height:1.65}
+.inkReview .inkHistory{padding-top:5px}
+.inkReview .inkHistory b{display:flex;gap:7px;align-items:center}
+.inkReview summary{font-weight:bold;color:#205547;min-height:44px;padding:10px 0;cursor:pointer}
+.inkReview details div{line-height:1.8;margin-bottom:14px}
+.inkReview .big{width:100%}
+body[data-mode=elder] .inkReview{font-size:var(--sen)}
+@media(max-width:520px){
+ #panel .inkReview{padding:25px 16px 17px}
+ .inkReview header{gap:8px;padding-right:40px;margin-bottom:12px}
+ .inkReview header h2{line-height:1.35}
+ .inkWelcome .iconBtn{min-width:44px;width:44px}
+}
 </style></head>
 <body>
 <header id="bar"></header>
@@ -4334,7 +4387,7 @@ function safeStep(p,dx,dy,sea){
 const dims=['EI','SN','TF','JP'],saved=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:{}}catch{return {}}};
 const byId=id=>spots.findIndex(s=>s.id===id);
 const init=()=>({solved:[],quiz:{long:[],short:[]},legacy:-1,card:0});
-const fresh=()=>({active:false,age:'adult',buddy:-1,first:-1,delayed:false,initial:[],target:0,point:[...starter],letters:[],answers:[null,null,null,null],choices:[null,null,null,null,null,null],look:0,hints:1,boat:[],restored:[],echoes:[],finds:[],favorite:-1,emblem:-1,voices:[],bondOrder:[],bondAsked:[],fieldPins:[],outing:[],outingSeek:-1,noteFrames:{},trailNotes:{},invited:[],rest7:0,water:false,pairs:[],ending:-1,finals:[],revealed:false,dispatch:{},sun:0,reply:-1,seen:[],abilities:[],manual:false,last:'world',selected:0});
+const fresh=()=>({active:false,age:'adult',buddy:-1,first:-1,delayed:false,initial:[],target:0,point:[...starter],letters:[],inkSeen:false,inkShown:0,answers:[null,null,null,null],choices:[null,null,null,null,null,null],look:0,hints:1,boat:[],restored:[],echoes:[],finds:[],favorite:-1,emblem:-1,voices:[],bondOrder:[],bondAsked:[],fieldPins:[],outing:[],outingSeek:-1,noteFrames:{},trailNotes:{},invited:[],rest7:0,water:false,pairs:[],ending:-1,finals:[],revealed:false,dispatch:{},sun:0,reply:-1,seen:[],abilities:[],manual:false,last:'world',selected:0});
 const indexOfSite=i=>Number.isInteger(i)&&i>=0&&i<6, uniq=(a,f=indexOfSite)=>Array.isArray(a)?[...new Set(a.filter(f))]:[];
 const validAnswers=(a,max=16)=>Array.isArray(a)&&a.length<=max&&a.every(x=>x===1||x===0)?[...a]:[];
 const prompts=[0,2,1,5];
@@ -4367,6 +4420,8 @@ function sanitize(v){
  j.initial=validAnswers(b.initial);if(j.initial.length!==16)j.initial=[];
  j.choices=j.choices.map((_,i)=>[0,1].includes(b.choices?.[i])?b.choices[i]:null);
  j.letters=j.letters.filter(i=>j.choices[i]!==null);
+ j.inkSeen=!!j.letters.length&&b.inkSeen===true;
+ j.inkShown=(Number.isInteger(b.inkShown)?b.inkShown:0)&j.letters.reduce((mask,i)=>mask|(1<<i),0);
  j.echoes=uniq(b.echoes,k=>j.letters.includes(k));
  j.finds=uniq(b.finds,k=>Number.isInteger(k)&&k>=0&&k<9);
  if(indexOfSite(b.favorite))j.favorite=b.favorite;
@@ -13492,6 +13547,42 @@ const dictionary={
   "六つの景色に色が戻った",
   "여섯 곳 모두 색을 되찾았어요"
  ],
+ "ptHello": [
+  "回信變成小圖了！點圖回顧。",
+  "Tap the sketch to read your reply.",
+  "Ketuk gambar untuk baca balasanmu.",
+  "Chạm vào hình để đọc lại thư.",
+  "Pindutin ang guhit para balikan.",
+  "絵をタップして返事を読み返そう。",
+  "그림을 눌러 답장을 다시 읽어 보세요."
+ ],
+ "ptHelloKid": [
+  "回信變成小圖了！點點看。",
+  "Look! I drew your reply on the map. Tap the picture!",
+  "Balasanmu jadi gambar. Ketuk, yuk!",
+  "Nhìn này! Mình vẽ thư của bạn lên bản đồ rồi. Chạm vào hình nhé!",
+  "Guhit na ang sagot mo. Pindutin mo!",
+  "お返事を地図に描いたよ。小さな絵をタップしてね！",
+  "네 답장을 지도에 그렸어. 작은 그림을 눌러 봐!"
+ ],
+ "ptRead": [
+  "回顧地景記憶",
+  "Revisit this memory",
+  "Lihat kembali kenangan",
+  "Xem lại kỷ niệm",
+  "Balikan ang alaala",
+  "思い出を振り返る",
+  "추억 다시 보기"
+ ],
+ "ptTap": [
+  "點選小圖，就能重讀自己的選擇、守護靈的回應與景點的來歷。",
+  "Tap a sketch to revisit your choice, the guardian’s reply and the history of the place.",
+  "Ketuk sketsa untuk melihat pilihanmu, tanggapan penjaga dan sejarah tempat itu.",
+  "Chạm vào hình để xem lại lựa chọn, lời đáp của thần hộ mệnh và lịch sử địa danh.",
+  "Pindutin ang guhit para balikan ang pinili mo, tugon ng tagapagbantay at kasaysayan ng pook.",
+  "絵をタップすると、自分の選択と守り神の返事、名所の歴史を読み返せます。",
+  "그림을 누르면 내 선택과 수호령의 답장, 장소의 역사를 다시 읽을 수 있어요."
+ ],
  "ptHelp": [
   "每蓋一枚章，附近就會恢復色彩。回信後，地標旁還會多一幅照你心意畫的小圖。",
   "Each stamp brings colour back to the area. Reply to the letter to leave a small sketch by the landmark.",
@@ -21379,12 +21470,6 @@ function drawScene(sc,t){
 
   }
  }
- if(page)for(const obj of parkArt.sites){
-  const k=obj.site;
-  if(!done(k)||!signed(k))continue;
-  const a=X(obj.x),b=Y(obj.y),v=z*obj.h;
-  if(a>-v&&a<w+v&&b>-v&&b<h+v)ptTrace(c,k,game.choices[k],a,b,v,x0,y0,w)
- }
  lightPark(c,w,h,x0,y0,t,sc,X,Y);
  followPath9(sc,c,X,Y,sz);
  if(!sea)drawVisitors(sc,c,X,Y,sz,kid,t);
@@ -21393,7 +21478,7 @@ function drawScene(sc,t){
   const vignette=c.createRadialGradient(w/2,oy,0,w/2,oy,Math.max(w,h)*.68);vignette.addColorStop(0,'#fff5a70a');vignette.addColorStop(.61,'#fff2b00c');vignette.addColorStop(1,'#17362d60');c.fillStyle=vignette;c.fillRect(0,0,w,h)
  }
  if(!sea){
-  const signature=[cx,cy,z,oy,w,h,game.target,lang,route,zoom,sc.hud].join('/');
+  const signature=[cx,cy,z,oy,w,h,game.target,lang,route,zoom,sc.hud,game.choices,!!sc.inkHint].join('/');
   if(sc.pinState===signature)return;
   sc.pinState=signature;
   const boxes=[];
@@ -21427,6 +21512,7 @@ function drawScene(sc,t){
    pin.style.transform=`translate3d(${a}px,${b}px,0) translate(-50%,-100%)`;
   }
   placePierSign(sc,X,Y,w,h,boxes);
+  if(page)placeInk(sc,X,Y,z,w,h,boxes);
  }
 }
 let scene=null,fieldZoom=1,walkTarget=null,clockFrame=0,parkArt=null,keys5=new Set(),stickVec=[0,0],keepBoat=null;
@@ -21452,7 +21538,7 @@ function worldPage(){
 function resetControl(){keys5.clear();stickVec=[0,0];const t=$('#stick i');if(t)t.style.transform=''}
 function endField(){
  cancelAnimationFrame(clockFrame);resetControl();
- if(scene){scene.controller.abort();scene.canvas.width=scene.canvas.height=1;scene=null}
+ if(scene){clearTimeout(scene.inkTimer);scene.controller.abort();scene.canvas.width=scene.canvas.height=1;scene=null}
 }
 function launchBoat(){
  if(fieldUnavailable)return lakeText();
@@ -21522,7 +21608,7 @@ function howTo(){
  popup(`<div class="inner"><div class="tag">${L('help')}</div><h2>${view==='boat'?L('water'):L('field')}</h2>
  <p>${L(view==='boat'?'waterHint':'walkHint')}</p>${view==='world'?'<p>'+L('pierWay')+'</p>':''}<p>${L('notNav')} · ${T('diagram')}</p>
  <p>${link('© OpenStreetMap contributors · ODbL','https://www.openstreetmap.org/copyright')}<br>${link('文化部文化資產局《歷史建築》','https://data.gov.tw/dataset/6965')}</p>
- ${view==='world'?`<p>${L('vExplain')}</p>${ptAdventure()?`<p>✦ ${L('ptHelp')}</p>`:''}${visitPreferences()}${visitBookButton()}`:''}
+ ${view==='world'?`<p>${L('vExplain')}</p>${ptAdventure()?`<p>✦ ${L('ptHelp')} ${L('ptTap')}</p>`:''}${visitPreferences()}${visitBookButton()}`:''}
  ${Bridges11.compare()}${sunMenu()}<b>${L('avatar')}</b><div class="swatches">${inks.map((c,i)=>btn('coat:'+i,ic(game.look===i?'check':'person'),'coat',`style="background:${c}" aria-label="${L('avatar')} ${i+1}"`)).join('')}</div>
  ${saveTools()}${action('close',T('back'),'solid big')}</div>`,'quizDialog','how')
 }
@@ -21628,8 +21714,8 @@ function startField(){
   if(sc.last&&ms<(input?(lowPower?46:24):idle))return;
   const dt=sc.last?Math.min(.066,ms/1000):0;sc.last=t;
   advance(sc,dt,t);
-  try{drawScene(sc,t)}catch(e){if(scene===sc)fieldFailure();return}
   updateHud(sc);
+  try{drawScene(sc,t)}catch(e){if(scene===sc)fieldFailure();return}
   if(!sea)visitFrame(sc);
  };
  sc.bubble=sea?null:$('#vBubble');
@@ -22109,6 +22195,7 @@ function placePierSign(sc,X,Y,w,h,boxes){
   const edge=Math.abs(a-x)>half*.61||Math.abs(b-anchorY)>13;
   el.classList.toggle('towardPier',edge);
   if(edge)el.style.setProperty('--bearing',Math.atan2(y-b+ht/2,x-a)+'rad');
+  sc.inkPier=[a-half,b-ht,a+half,b];
   el.style.transform=`translate3d(${a}px,${b}px,0) translate(-50%,-100%)`;
   el.style.visibility='visible';break
  }
@@ -22844,7 +22931,7 @@ function positionVisit(sc,k){
  for(const hit of sc.visitHits||[]){
   if(hit)boxes.push([hit.x-14,hit.top,hit.x+14,hit.y+4])
  }
- for(const item of $$('#bar .top,.fieldPanel,#stick,.cameraKeys,.fieldTab,#compass5,.scenePin,.pierSign,.worldCredits')){
+ for(const item of $$('#bar .top,.fieldPanel,#stick,.cameraKeys,.fieldTab,#compass5,.scenePin,.pierSign,.inkPin,.worldCredits')){
   if(!item.offsetWidth||getComputedStyle(item).visibility==='hidden')continue;
   const r=item.getBoundingClientRect();
   boxes.push([r.left-frame.left-4,r.top-frame.top-4,r.right-frame.left+4,r.bottom-frame.top+5])
@@ -23630,19 +23717,126 @@ function ptLabel(k){
 }
 function ptLocation(){
  if(!ptAdventure())return '';
- return `<div class="ptLocation"><div><strong>${count()===6?L('ptAll'):L('ptBack')+' · '+count()+'/6'}</strong><small>${L('ptHelp')}</small></div>${action('folio',L('fTitle'),'outline','book')}</div>`
+ return `<div class="ptLocation"><div><strong>${count()===6?L('ptAll'):L('ptBack')+' · '+count()+'/6'}</strong><small>${L('ptHelp')} ${L('ptTap')}</small></div>${action('folio',L('fTitle'),'outline','book')}</div>`
 }
-// A small painted reaction to each reply, not a reconstruction of a lost building.
-// Paint at the foot of the correct landmark, away from the player's arrival point.
-function ptTrace(c,k,i,x,y,v,hx,hy,w){
- const size=clamp(v/103,.79,1.6),side=k===4?1:-1;
- // On a phone the landing sign can sit directly to the left of the pavilion.
- // Place its pen drawing on the water below it, clear of the embarkation button.
- const below=k===0&&w<=540;
- const u=x+(below?.26:side*.34)*v,q=y+(below?Math.max(43,v*.41):v*.14);
+// Draw the same reply on the map and its reading card. Geometry is in logical pixels.
+function inkSketch(k,canvas){
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ ctx.setTransform(4,0,0,4,112,64);
+ ptTrace(ctx,k,game.choices[k])
+}
+function inkRecall(k){
+ if(view!=='world'||!ptAdventure()||!rpValid(k)||!done(k)||panel.open)return;
+ hideInkHint(scene);
+ popup(`<article class="inner inkReview">
+ <header><canvas width="224" height="128" aria-hidden="true"></canvas>
+ <div><b>${nameOf(k)}</b><h2>${ptLabel(k)}</h2></div></header>
+ <section class="inkReply"><b>${L('picked')}</b><p>${choiceText(k,game.choices[k])}</p></section>
+ ${voiceNote(k)}
+ <section class="inkHistory"><b>${ic('book')} ${T('history')}</b><p>${T('fact'+k)}</p>
+ <details><summary>${T('source')}</summary><div lang="zh-TW">${parkSources(k)}<br>${records[k].refs}</div></details></section>
+ ${action('close',L('field'),'solid big','back')}</article>`,'quizDialog','inkRecall');
+ inkSketch(k,panel.querySelector('.inkReview canvas'))
+}
+function hideInkHint(sc){
+ if(!sc?.inkHint)return;
+ clearTimeout(sc.inkTimer);sc.inkHint.remove();sc.inkHint=null;sc.hud='';sc.quietFrame='';sc.signLimits=null
+}
+function inkWelcome(sc,k){
+ const buddy=indexOfSite(game.buddy)?game.buddy:k;
+ const el=document.createElement('div');
+ el.className='inkWelcome';el.setAttribute('role','status');
+ // Also provide a stationary target for readers who choose to walk to the next stop.
+ el.innerHTML=btn('inkRecall:'+k,`<canvas width="224" height="128" aria-hidden="true"></canvas><span><b>${sp(buddy)}</b> ${L(route==='kid'?'ptHelloKid':'ptHello')}</span>`,'inkShortcut',
+  `aria-haspopup="dialog" title="${nameOf(k)} · ${ptLabel(k)}"`)+ib('inkDismiss','close',T('close'));
+ inkSketch(k,el.querySelector('canvas'));
+ sc.inkHint=el;
+ sc.bottomBar.querySelector('.guidance').before(el);
+ sc.inkTimer=setTimeout(()=>hideInkHint(sc),route==='elder'?16000:11000);
+ game.inkSeen=true;sc.hud='';sc.quietFrame='';sc.signLimits=null;updateHud(sc)
+}
+// Keep sketches separate from navigation targets and from the visitors drawn on the canvas.
+function placeInk(sc,X,Y,z,w,h,boxes){
+ if(!ptAdventure()||!game.letters.length)return;
+ const blocks=boxes.map(([x,y,hw])=>[x-hw,y-48,x+hw,y+10]);
+ if(sc.pier?.style.visibility==='visible'&&sc.inkPier)blocks.push(sc.inkPier);
+ const layout=[w,h,lang,route,zoom,sc.hud,!!sc.inkHint].join('/');
+ if(sc.inkLayout!==layout){
+  const frame=sc.canvas.getBoundingClientRect();
+  const bounds=el=>{
+   const r=el.getBoundingClientRect();
+   return [r.left-frame.left,r.top-frame.top,r.right-frame.left,r.bottom-frame.top]
+  };
+  sc.inkLayout=layout;
+  sc.inkWalls=$$('.fieldPanel,#stick,.cameraKeys,.fieldTab,#compass5,#bar .top,.worldCredits').filter(el=>el.offsetWidth).map(bounds)
+ }
+ blocks.push(...sc.inkWalls);
+ for(const r of sc.visitHits||[])if(r)blocks.push([r.x-r.width/2,r.top-4,r.x+r.width/2,r.y+6]);
+ sc.inks??=new Map();
+ const pending=game.letters.slice().reverse().sort((a,b)=>dist(sc.pos,stops[a])-dist(sc.pos,stops[b]));
+ let changed=false;
+ for(const k of pending){
+  if(!done(k)||!rpValid(k))continue;
+  let pin=sc.inks.get(k);
+  if(!pin){
+   const label=L('ptRead')+' · '+nameOf(k)+' · '+ptLabel(k);
+   pin=document.createElement('button');pin.className='inkPin';pin.type='button';
+   pin.dataset.act='inkRecall:'+k;pin.title=label;pin.setAttribute('aria-label',label);
+   pin.setAttribute('aria-haspopup','dialog');
+   pin.innerHTML='<canvas width="224" height="128" aria-hidden="true"></canvas>';
+   inkSketch(k,pin.firstChild);sc.layer.prepend(pin);sc.inks.set(k,pin)
+  }
+  const obj=parkArt.sites[k],x=X(obj.x),y=Y(obj.y),v=z*obj.h;
+  const size=clamp(v/103,route==='elder'?1.05:.9,1.6);
+  let hw=Math.max(24,Math.round(27*size)),hh=route==='elder'?26:23;
+  const side=k===4?1:-1,dx=side*Math.max(34,.34*v),dy=.14*v;
+  const lower=Math.max(40,v*.41);
+  const spots=[[dx,dy],[0,lower],[-dx,dy],[dx,lower],[-dx,lower],[dx*1.6,dy],[-dx*1.6,dy]];
+  if(k===0&&w<=540)spots.unshift([.26*v,Math.max(43,lower)]);
+  const free=(u,q)=>u>=hw+2&&u<=w-hw-2&&q>=hh+2&&q<=h-hh-2&&
+    !blocks.some(([l,t,r,d])=>u+hw>l&&u-hw<r&&q+hh>t&&q-hh<d);
+  let anchor;
+  if(x>=0&&x<=w&&y>=0&&y<=h){
+   anchor=spots.find(([a,b])=>free(x+a,y+b));
+   // At compact zoom, keep at least a 46px target and try close gaps
+   // around the actual landmark before hiding an off-centre sketch.
+   if(!anchor&&dist(sc.pos,stops[k])<32){
+    hw=24;hh=23;
+    for(const radius of [40,56,72,88,104]){
+     for(let n=0;n<16;n++){
+      const theta=(n%2?1:-1)*Math.ceil(n/2)*Math.PI/8;
+      const a=radius*Math.sin(theta)*side,b=radius*Math.cos(theta);
+      if(free(x+a,y+b)){anchor=[a,b];break}
+     }
+     if(anchor)break
+    }
+   }
+  }
+  if(!anchor)pin.classList.remove('inkBloom');
+  pin.hidden=!anchor;
+  if(anchor){
+   const u=x+anchor[0],q=y+anchor[1];
+   blocks.push([u-hw,q-hh,u+hw,q+hh]);
+   pin.style.transform=`translate3d(${u-hw}px,${q-hh}px,0)`;
+   pin.style.width=2*hw+'px';pin.style.height=2*hh+'px';
+   if(!game.inkSeen){
+    const latest=game.letters.at(-1);
+    inkWelcome(sc,rpValid(latest)?latest:k);changed=true
+   }
+   if(!(game.inkShown&(1<<k))){
+    game.inkShown|=1<<k;changed=true;
+    if(!lowPower&&!stillScenes){
+     pin.classList.add('inkBloom');
+     pin.addEventListener('animationend',()=>pin.classList.remove('inkBloom'),{once:true})
+    }
+   }
+  }
+ }
+ if(changed)save()
+}
+function ptTrace(c,k,i){
  c.save();
- if(Math.abs(hx-u)<size*23+10&&Math.abs(hy-14-q)<size*16+18)c.globalAlpha=.27;
- c.translate(u,q);c.scale(size,size);
  c.lineCap=c.lineJoin='round';
  const cream='#fff6d3',gold='#ffc96a',sea='#14594e',mint='#a0e4ce',rust='#a24429';
  const line=(pts,color=cream,width=1.6)=>stroke(c,pts,color,width);
@@ -29178,6 +29372,8 @@ document.addEventListener('click',e=>{
  case 'world':enterTrip();show('world');break;
  case 'journal':if(route==='gate')route=game.age;enterTrip();show('book');break;
  case 'letter':letter(i);break;
+ case 'inkRecall':inkRecall(i);break;
+ case 'inkDismiss':hideInkHint(scene);break;
  case 'write':writeLine(i);break;
  case 'seventh':seventh();break;
  case 'flipLetter':if(modal==='seventh'){tone(440);tone(660,.53,.15);seventh(true)}break;

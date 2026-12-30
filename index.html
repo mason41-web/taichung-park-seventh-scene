@@ -3559,6 +3559,44 @@ body[data-mode=elder] .inkWon{font-size:var(--sen)}
  .foreign .desk .still{margin-bottom:66px}
 }
 
+/* Progress controls share the book's dialog palette. */
+#panel [data-act="reset"]{margin-block:.65em;min-height:46px;color:#833f29;border-color:#b08971}
+#panel .localReset{overflow-wrap:anywhere}
+#panel .localReset h2{padding-inline-end:1.6em;line-height:1.4}
+#panel .localReset p{line-height:1.55;margin-block:.7em}
+#panel .localReset .big{white-space:normal;line-height:1.4;min-height:48px;padding:.65em .85em}
+#panel .localReset .ic{flex:none}
+#panel .localReset [data-act="resetScope:all"]{color:#86371f;border-color:#b08971}
+#panel .localReset .resetCloud{padding-inline-start:.8em;border-inline-start:3px solid var(--gold)}
+#panel .localReset .resetInk{display:flex;align-items:center;gap:.7em;text-align:start;padding:.7em .8em;border-radius:12px;background:#ebefde;cursor:pointer;line-height:1.5;min-height:48px}
+#panel .localReset input{width:1.3em;height:1.3em;font:inherit;accent-color:var(--green);flex:none;margin:0}
+#panel .resetActions{display:flex;flex-wrap:wrap;gap:10px;margin-top:1em}
+#panel .resetActions .big{flex:1 1 auto;width:auto;margin:0}
+#panel .resetActions [data-act="clear"]{color:white;background:#923d24;border-color:#923d24}
+#panel .resetActions [data-act="clear"]:hover{background:#783018}
+#panel .localReset button:focus-visible,#panel .resetInk:focus-within{outline:3px solid #97621e;outline-offset:3px}
+/* Keep the player's chosen type size. Trade padding and spacing for room on compact screens. */
+@media (max-width:540px),(max-height:610px){
+ body[data-mode=elder] #panel .localReset{padding:18px 14px 14px}
+ body[data-mode=elder] #panel .inner.localReset p{line-height:1.3!important;margin:10px 0}
+ body[data-mode=elder] #panel .localReset .resetCloud{padding-inline-start:9px}
+ body[data-mode=elder] #panel .localReset .resetInk{line-height:1.3;padding:8px;gap:8px}
+ body[data-mode=elder] #panel .localReset .resetInk input{width:28px;height:28px}
+ body[data-mode=elder] #panel .localReset .big{padding:7px 9px;line-height:1.3;min-height:52px}
+ body[data-mode=elder] #panel .localReset .resetActions{gap:8px;margin-top:10px}
+}
+@media (min-width:540px) and (max-height:430px){
+ #panel .localReset{padding-block:14px}
+ #panel .localReset p{margin:7px 0}
+ #panel .localReset .big{margin-top:6px;padding-block:6px}
+ #panel .localReset .resetActions{margin-top:8px}
+}
+@media (min-width:540px) and (max-height:430px){
+ body[data-mode=elder] #panel .inner.localReset{padding-block:12px}
+ body[data-mode=elder] #panel .inner.localReset p{margin-block:6px;line-height:1.24!important}
+ body[data-mode=elder] #panel .inner.localReset .resetActions{margin-top:6px}
+ body[data-mode=elder] #panel .inner.localReset .resetInk{padding-block:5px}
+}
 </style></head>
 <body>
 <header id="bar"></header>
@@ -4395,6 +4433,8 @@ function readSlot(id){
 function save(){
  // A restart with no answers still replaces a prior result, never creates a blank slot.
  if(!privatePlay&&(hasPlay()||slot))try{
+  // A second tab can reach pagehide before its storage event is delivered.
+  if(!ParkReset.current()||slot&&safe&&localStorage.getItem(slot)===null&&localStorage.getItem(slot+'-previous')===null)return;
   if(!slot)slot=newSlot();
   const prev=localStorage.getItem(slot);
   if(prev&&usable(saved(slot)))localStorage.setItem(slot+'-previous',prev);
@@ -4402,14 +4442,10 @@ function save(){
  }catch{safe=false}
  const note=document.getElementById('storageWarning');if(note)note.hidden=safe;
 }
-function emptySession(){
- if(typeof ParkInk!=='undefined')ParkInk.newReader();
+function emptySession(resetPen=false){
+ if(typeof ParkInk!=='undefined')ParkInk.newReader(resetPen);
  state=init();game=fresh();slot='';preQuiz=false;station=slide=step=0;refOld=false;task={};mode='long';
  journeyMode='free';walkTarget=null;keepBoat=null;fieldZoom=1;imported=null;activeScene=false;pendingQuiz=false
-}
-function forgetCurrent(){
- if(slot&&slot.startsWith(prefix))try{localStorage.removeItem(slot);localStorage.removeItem(slot+'-previous')}catch{safe=false}
- emptySession();view='cover';route='gate';privatePlay=false;render()
 }
 function getSlots(){
  let entries=[];
@@ -7067,14 +7103,14 @@ function info(){
  popup(`<div class="inner info"><div class="tag">TAICHUNG PARK　/　V5.0 · 12C</div><h2>${T('info')}</h2>
  <p>${L('fiction')} ${L('artCredit')} ${L('qaAudioInfo')}</p><p>${T('about')}</p><p>${T('credits')} ${T('written')}</p>
  <div class="spread">${actText('intro','replay','reset')+actText('music','music',sound?'sound':'mute')}</div>
- ${visitPreferences()}${saveTools()}<h3>${T('voice')}</h3>
+ ${visitPreferences()}${saveTools()}${actText('reset','reset','reset','outline')}<h3>${T('voice')}</h3>
  <p>${T('audiocredit')} ${link('Gua-hâng TTS',ttsSource)} · Ryan Jelinek<br>意傳科技 Ì-tsuân · 台灣媠聲 Suí-siann 0.2.1<br>MP3 · ${link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')}</p>
  <details open><summary>${T('source')}</summary>
  <p lang="zh-TW">陳懷澄〈春日游台中公園〉三首，見《櫟社沿革志略》，臺灣省文獻委員會，1993，頁 90。連橫〈瑞軒記〉，見課堂《瑞軒相關古典散文作品》，頁 1。</p>
  <p lang="zh-TW">林劭璚〈臺中公園百年的時光印記〉，頁 76–77。${link('吳梨華〈「臺中公園」百年話淵源〉','https://doi.org/10.29821/TH.201110.0016')}，頁 114–119。課堂講義《115-1 公園的地景／意義建構》，頁 6–8。</p>
  ${[['臺中市文化資產處｜臺中公園',mon+'attractioninfo?pid=22&uid=69'],...spots.map(s=>s.src)].map(s=>'<p lang="zh-TW">'+link(...s)+'</p>').join('')}</details>
  <details><summary>${T('then')} × 3</summary>${spots.filter(s=>s.old).map(archive).join('<br>')}</details>
- <p>${privatePlay?L('guestInfo'):safe?L('saveLocal'):T('unsaved')}</p>${actText('reset','reset','reset','outline')}</div>`,'endDialog','info')
+ <p>${privatePlay?L('guestInfo'):safe?L('saveLocal'):T('unsaved')}</p></div>`,'endDialog','info')
 }
 const dictionary={
  "title": [
@@ -20522,6 +20558,132 @@ const dictionary={
   "Sumulat ng 5–800 karakter. Huwag maglagay ng link, pangalan, kontak, code o pribadong liham. Paksa at puna lang ang ipapadala.",
   "5～800文字で、URLや連絡先は入れないでください。項目と感想のみ送信します。名前、招待コード、私信は書かないでください。",
   "링크나 연락처 없이 5~800자로 적어 주세요. 주제와 후기만 전송합니다. 이름, 초대 코드나 개인 편지는 적지 마세요."
+ ],
+ "resetOne": [
+  "只清除目前的單人旅程",
+  "Clear this solo journey",
+  "Hapus perjalanan solo ini",
+  "Xóa hành trình đơn hiện tại",
+  "Burahin ang larong solo na ito",
+  "今のひとり旅だけ消す",
+  "진행 중인 혼자 여행만 지우기"
+ ],
+ "resetGuest": [
+  "結束並清除訪客旅程",
+  "End and clear guest play",
+  "Akhiri dan hapus sesi tamu",
+  "Kết thúc và xóa lượt chơi khách",
+  "Tapusin at burahin ang laro ng bisita",
+  "ゲストの旅を終了して消す",
+  "게스트 여행을 끝내고 지우기"
+ ],
+ "resetGuestNote": [
+  "這次訪客的進度和回饋筆資格將一起清除。原有存檔會保留。",
+  "This guest journey and its pen access will be lost. Saved games will stay.",
+  "Perjalanan tamu dan akses pena ini akan hilang. Simpanan lain tetap ada.",
+  "Lượt khách và quyền dùng bút của lượt này sẽ mất. Các bản lưu vẫn còn.",
+  "Mawawala ang laro at pahintulot sa panulat ng bisita. Mananatili ang mga naka-save na laro.",
+  "ゲストの旅とそのペンの利用権を消します。保存済みの旅は残ります。",
+  "게스트 여행과 펜 사용 권한이 사라집니다. 기존 저장 기록은 남아요."
+ ],
+ "resetTwo": [
+  "只清除雙人進度",
+  "Clear duo progress only",
+  "Hapus progres berdua saja",
+  "Chỉ xóa tiến trình hai người",
+  "Burahin lang ang laro ng dalawa",
+  "ふたり旅の記録だけ消す",
+  "두 사람의 여행 기록만 지우기"
+ ],
+ "resetAll": [
+  "清除此瀏覽器的全部進度",
+  "Clear all progress in this browser",
+  "Hapus semua progres di peramban ini",
+  "Xóa mọi tiến trình trong trình duyệt này",
+  "Burahin ang lahat ng laro sa browser na ito",
+  "このブラウザの全記録を消す",
+  "이 브라우저의 모든 진행 기록 지우기"
+ ],
+ "resetTwoNote": [
+  "清除三種雙人存檔，保留單人旅程。",
+  "This removes shared-device, manual mail and live saves in this browser. Solo journeys stay.",
+  "Simpanan satu perangkat, surat manual, dan sesi daring di peramban ini akan dihapus. Perjalanan solo tetap ada.",
+  "Xóa bản lưu chung máy, thư thủ công và trực tuyến trong trình duyệt này. Hành trình đơn vẫn còn.",
+  "Mabubura ang mga laro sa iisang aparato, manu-manong sulat at live sa browser na ito. Mananatili ang larong solo.",
+  "このブラウザの端末共有・手動の手紙・リアルタイム通信の記録を消します。ひとり旅は残ります。",
+  "이 브라우저의 기기 공유, 수동 편지, 실시간 연결 기록을 지워요. 혼자 여행은 남아요."
+ ],
+ "resetAllNote": [
+  "含所有人的單人、導覽及雙人存檔。",
+  "This removes all players’ solo journeys, quizzes, guide progress and all three duo modes across every age group here. Language and display settings stay.",
+  "Semua perjalanan solo, kuis, panduan, dan tiga mode berdua untuk semua pemain dan usia di sini akan dihapus. Bahasa dan tampilan tetap.",
+  "Xóa mọi hành trình đơn, trắc nghiệm, hướng dẫn và cả ba chế độ hai người cho mọi người chơi ở mọi lứa tuổi tại đây. Giữ ngôn ngữ và hiển thị.",
+  "Buburahin ang mga larong solo, pagsusulit, gabay at tatlong laro para sa dalawa ng lahat ng edad at manlalaro rito. Mananatili ang wika at ayos ng screen.",
+  "全ての年齢版で、このブラウザを使う全員のひとり旅・診断・ガイド・3種類のふたり旅を消します。言語と表示設定は残ります。",
+  "모든 연령에서 이 브라우저를 쓴 모든 사람의 혼자 여행, 성격 검사, 안내 기록과 두 사람 모드 세 가지를 지워요. 언어와 화면 설정은 남아요."
+ ],
+ "resetCloud": [
+  "無法復原。房間與搭檔進度不變。",
+  "This cannot be undone. Only local saves are removed. The online room and the other device’s progress stay.",
+  "Tidak bisa dibatalkan. Hanya simpanan lokal yang dihapus. Ruang daring dan progres di perangkat lain tetap ada.",
+  "Không thể hoàn tác. Chỉ xóa bản lưu tại đây. Phòng trực tuyến và tiến trình trên máy khác vẫn còn.",
+  "Hindi ito maibabalik. Dito lang buburahin ang mga tala. Mananatili ang online na silid at ang laro sa ibang aparato.",
+  "元に戻せません。消えるのはこの端末の記録だけです。オンラインの部屋と別の端末の記録は残ります。",
+  "되돌릴 수 없어요. 이 기기의 기록만 지우며 온라인 방과 다른 기기의 기록은 남아요."
+ ],
+ "resetPen": [
+  "重新鎖定回饋筆",
+  "Lock the feedback pen until the next ending",
+  "Kunci lagi pena masukan hingga tamat lagi",
+  "Khóa lại bút góp ý đến lần phá đảo sau",
+  "I-lock muli ang panulat hanggang sa susunod na wakas",
+  "次のエンディングまで感想ペンもロックする",
+  "다음 결말까지 의견 펜도 다시 잠그기"
+ ],
+ "resetKeep": [
+  "回饋筆會保持解鎖。",
+  "The feedback pen will stay unlocked.",
+  "Pena masukan tetap terbuka.",
+  "Bút góp ý vẫn được mở.",
+  "Magagamit pa rin ang panulat.",
+  "感想ペンは引き続き使えます。",
+  "의견 펜은 계속 쓸 수 있어요."
+ ],
+ "resetYes": [
+  "確認清除",
+  "Confirm deletion",
+  "Ya, hapus",
+  "Xác nhận xóa",
+  "Ituloy ang pagbura",
+  "消去する",
+  "삭제 확인"
+ ],
+ "resetDone": [
+  "已清除所選進度",
+  "Selected progress cleared",
+  "Progres terpilih dihapus",
+  "Đã xóa tiến trình đã chọn",
+  "Nabura ang napiling laro",
+  "選択した記録を消しました",
+  "선택한 기록을 지웠어요"
+ ],
+ "resetGuestDone": [
+  "已清除訪客旅程",
+  "Guest journey cleared",
+  "Sesi tamu dihapus",
+  "Đã xóa lượt khách",
+  "Nabura ang laro ng bisita",
+  "ゲストの旅を消しました",
+  "게스트 여행을 지웠어요"
+ ],
+ "resetFailed": [
+  "無法確認存檔是否已全部清除。請檢查瀏覽器的網站儲存權限，再試一次。",
+  "Some saves may remain. Check site storage permissions in your browser and try again.",
+  "Sebagian simpanan mungkin masih ada. Periksa izin penyimpanan situs lalu coba lagi.",
+  "Có thể còn bản lưu. Hãy kiểm tra quyền lưu trữ trang web rồi thử lại.",
+  "Maaaring may natirang tala. Suriin ang pahintulot sa storage ng site at subukang muli.",
+  "記録が残っている可能性があります。ブラウザの保存設定を確認してから再試行してください。",
+  "기록이 남아 있을 수 있어요. 브라우저의 사이트 저장 권한을 확인한 후 다시 시도하세요."
  ]
 }
 ,L=k=>dictionary[k][lang],sp=i=>L('spirit'+i),skill=i=>L('power'+i);
@@ -25096,7 +25258,7 @@ const Duo10=(()=>{
  function leave(){Mail10.leave();lang=baseLang;slow=baseSlow;screen='';loadFile=null;doc=at=null;visible=false;draft=retry=-1}
  // Never overwrite a newer record seen in another tab. A failed write stays playable in memory.
  function commit(next){
-  if(!next)return false;
+  if(!next||!ParkReset.current(true))return false;
   const raw=JSON.stringify(next);
   try{
    if(localStorage.getItem(key)!==prior){volatile=false;lobby(true);return false}
@@ -25453,6 +25615,7 @@ const Duo10=(()=>{
   if(Mail10.active())return Mail10.info();
   popup(`<div class="inner dInfo"><div class="tag">TAICHUNG PARK　/　V5.0 · 12C</div><h2>${L('dTitle')}</h2>
   <p>${L('dDevice')} · ${L('dPrivacy')}</p><p>${L(volatile?'dLocal':'dStore')}</p>
+  ${actText('reset','reset','reset','outline')}
   <p>${L('rbExplain')} ${L('rbRoles')}</p><p>${L('fiction')} ${L('dNote')} ${L('artCredit')}</p><p>${T('credits')} ${T('written')}</p>
   <h3>${T('then')}</h3>${cards.map(oldCredit).join('')}
   <h3>${L('dHistory')}</h3>${spots.map(s=>`<p lang="zh-TW">${link(...s.src)}</p>`).join('')}
@@ -25575,7 +25738,11 @@ const Duo10=(()=>{
   $('.dNarrate')?.addEventListener('toggle',e=>{if(!e.currentTarget.open)stopVoice()})
  }
  const kit={role,era,head,go,sub,photo,oldCredit,post,find,compare,map,steps,notes,ribbon,stamp,painting};
- return {page,click,leave,info,change,initSound,kit}
+ function resetLocal(){
+  Mail10.resetLocal();clearTools();doc=at=cached=prior=players=loadFile=null;
+  volatile=malformed=clash=visible=false;screen='';draft=retry=-1;preview=0
+ }
+ return {resetLocal,page,click,leave,info,change,initSound,kit}
 })();
 
 // 10D • Each numbered envelope describes a whole agreed prefix of the route.
@@ -26365,6 +26532,7 @@ const Mail10=(()=>{
   return true
  }
  function store(row){
+  if(!ParkReset.current(true))return false;
   const updated=log.read(row);
   if(Room11.active()){
    if(!updated||!Room11.save(updated))return false;
@@ -26394,6 +26562,7 @@ const Mail10=(()=>{
   if(overlay==='in')stopCamera();else MailScan.stop();
   popup(`<div class="inner dInfo"><div class="tag">TAICHUNG PARK　/　V5.0 · 12C</div><h2>${L(Room11.active()?'rvTab':'pcBook')}</h2>
    ${(Room11.active()?['rvLead','lvAgree','rvShare','rvPrivacy','rvStay']:['pcHow','pcNoNet','pcSafe','pcLocal']).map(k=>`<p>${L(k)}</p>`).join('')}
+   ${actText('reset','reset','reset','outline')}
    <p>${L('fiction')} ${L('dNote')} ${L('artCredit')}</p><p>${T('credits')} ${T('written')}</p><h3>${T('then')}</h3>${[0,2,4].map(uiKit.oldCredit).join('')}
    <h3>${L('dHistory')}</h3>${spots.map(s=>`<p lang="zh-TW">${link(...s.src)}</p>`).join('')}
    ${sub('close',T('close'),'close')}</div>`,'quizDialog','mailInfo')
@@ -26891,7 +27060,10 @@ const Mail10=(()=>{
   else if(['aClue','bClue'].includes(screen)&&a==='dJoin')move('join');
   else if(tasks.includes(screen))moveTap(a,i)
  }
- return {active:()=>activeFlag,tabs,open,leave,change,click,page,ready,info,receive,isMap:()=>['map','story','review'].includes(screen)}
+ function resetLocal(){
+  clear();activeFlag=memory=corrupt=conflict=false;doc=manualSession=prior=null;screen='';preview=0
+ }
+ return {resetLocal,active:()=>activeFlag,tabs,open,leave,change,click,page,ready,info,receive,isMap:()=>['map','story','review'].includes(screen)}
 })();
 
 // A voluntary coda. Both players can visit the photo journal without writing.
@@ -28371,7 +28543,7 @@ const Room11=(()=>{
   return false
  }
  function write(s){
-  if(!fresh())return false;
+  if(!ParkReset.current(true)||!fresh())return false;
   try{
    if(!s){localStorage.removeItem(key);slot=prior=null;return true}
    const raw=JSON.stringify(s);
@@ -28606,7 +28778,7 @@ const Room11=(()=>{
  window.addEventListener('storage',event=>{
   if(showing&&(!event.key||event.key===key)&&event.newValue!==prior)fail('conflict')
  });
- return {start,stop,active:()=>showing,playing:()=>showing&&screen==='play',savedRoom,save,state,ready,
+ return {key,start,stop,active:()=>showing,playing:()=>showing&&screen==='play',savedRoom,save,state,ready,
    shell,change,click,status:()=>ui.status(state()),wait:()=>ui.wait(state()),canPlay:()=>!!room&&room.approved===slot?.doc?.n}
 })();
 function reviewInk_(body){
@@ -28633,12 +28805,14 @@ const ParkInk=(()=>{
  const storeKey='tc-park-ink-v1',url="https://script.google.com/macros/s/AKfycbwm1JcIT2sWCpOfruWpUmZM91ZBz8DrvdfL2k7qaa51XoDIUqOc5SwHCgTbk7n2F0fPow/exec";
  let earned=false,guestEarned=false,checked=false,epoch=0,index=Math.floor(Math.random()*3),draft='',topic='play',busy=false,notice='',receipt=null;
  const topics={play:'inkPlay',history:'inkPlace',duo:'inkDuo',bug:'inkBug',other:'inkMore'};
- function newReader(){
+ function newReader(resetPen=false){
+  if(resetPen)earned=false;
   epoch++;guestEarned=false;checked=false;
   draft='';topic='play';notice='';receipt=null;busy=false
  }
  function unlock(guest=privatePlay){
   if(guest){guestEarned=true;return}
+  if(!ParkReset.current(view==='duo'))return;
   earned=true;
   try{localStorage.setItem(storeKey,'1')}catch{}
  }
@@ -28767,7 +28941,112 @@ const ParkInk=(()=>{
    }
   }
  }
- return {hide,bind,objects,unlock,show,copy,newReader,won}
+ return {key:storeKey,unlocked,hide,bind,objects,unlock,show,copy,newReader,won}
+})();
+// Local progress only. Never delete authentication, settings, another site's keys or a cloud room.
+const ParkReset=(()=>{
+ const signal='tc-park-reset-version',duoKeys=[DuetLog.key,DuetLog.legacyKey,MailLog.key,Room11.key];
+ const oldKeys=['tc-park-v5-p2','tc-park-v5-p2-previous','tc-park-v4-scenery-1','tc-park-v3-scenery-1','taichung-park-guardian-progress-v1'];
+ const soloKey=/^tc-park-v5-p3-\d{10,16}-[a-z0-9]{1,10}(?:-previous)?$/;
+ let revision=saved(signal),requested='';
+ const inSolo=()=>view!=='duo'&&!!(privatePlay||slot||hasPlay()||preQuiz);
+ const labels={current:'resetOne',duo:'resetTwo',all:'resetAll'};
+ function scopes(){
+  if(privatePlay)return view==='duo'?['duo']:['current'];
+  return [...(inSolo()?['current']:[]),'duo','all']
+ }
+ function title(scope){return L(scope==='current'&&privatePlay?'resetGuest':labels[scope])}
+ function dialog(heading,body,type){
+  popup(`<div class="inner localReset"><h2>${heading}</h2>${body}</div>`,'quizDialog',type)
+ }
+ function open(){
+  requested='';
+  const options=scopes();
+  dialog(T('reset'),options.map(s=>action('resetScope:'+s,title(s),'outline big',s==='current'?'book':s==='duo'?'duet':'reset')).join('')+
+    action('close',T('cancel'),'inline big'),'resetMenu')
+ }
+ function confirm(scope){
+  if(modal!=='resetMenu'||!scopes().includes(scope))return;
+  requested=scope;
+  const all=scope==='all',guest=scope==='current'&&privatePlay;
+  let body=`<p>${L(guest?'resetGuestNote':all?'resetAllNote':scope==='duo'?'resetTwoNote':'thisRun')}</p>`;
+  if(scope!=='current')body+=`<p class="resetCloud">${L('resetCloud')}</p>`;
+  if(!guest&&ParkInk.unlocked()){
+   body+=all?`<label class="resetInk"><input type="checkbox" id="resetInk" checked><span>${L('resetPen')}</span></label>`:
+     `<p class="resetKeep">${L('resetKeep')}</p>`
+  }
+  dialog(title(scope),body+`<div class="resetActions">${action('close',T('cancel'),'outline big')+action('clear',L('resetYes'),'solid big')}</div>`,'resetConfirm')
+ }
+ // Separate revisions let a duo-only reset leave other solo tabs playable.
+ function current(duo=false){
+  const r=saved(signal);
+  return r.all===revision.all&&(!duo||r.duo===revision.duo)
+ }
+ function release(scope,other=false,keep=false){
+  const solo=scope!=='duo',pair=scope!=='current',wasPair=view==='duo';
+  if(pair){
+   if(wasPair)Duo10.leave();
+   Duo10.resetLocal()
+  }
+  if(solo){
+   emptySession(scope==='all'&&!keep);privatePlay=false;menuSlots=[];wantGuest=false
+  }
+  if(!solo&&!wasPair&&view!=='cover'){
+   if(!other)dismiss();
+   return
+  }
+  if(other&&!pair&&wasPair)return;
+  route='gate';view='cover';render()
+ }
+ function sync(){
+  const latest=saved(signal);
+  const all=latest.all!==revision.all,duo=latest.duo!==revision.duo;
+  revision=latest;
+  if(all||duo)release(all?'all':'duo',true);
+  if(!all&&slot&&safe&&soloKey.test(slot)){
+   try{if(localStorage.getItem(slot)===null&&localStorage.getItem(slot+'-previous')===null)release('current',true)}catch{}
+  }
+ }
+ window.addEventListener('storage',e=>{
+  if(e.key===signal||e.key===slot||e.key===slot+'-previous')sync()
+ });
+ window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
+ function clear(){
+  const scope=requested;
+  if(modal!=='resetConfirm'||!scopes().includes(scope))return;
+  requested='';
+  const all=scope==='all',pair=scope!=='current',guest=privatePlay&&scope==='current';
+  const keep=all&&panel.querySelector('#resetInk')?.checked===false&&ParkInk.unlocked();
+  const keys=new Set(pair?duoKeys:[]);
+  if(!pair&&slot&&soloKey.test(slot)){keys.add(slot);keys.add(slot+'-previous')}
+  let ok=true;
+  if(all){
+   for(const k of oldKeys)keys.add(k);
+   if(!keep)keys.add(ParkInk.key);
+   try{
+    for(let i=0;i<localStorage.length;i++){
+     const k=localStorage.key(i);if(soloKey.test(k))keys.add(k)
+    }
+   }catch{ok=false}
+  }
+  if(pair&&Room11.active())Room11.stop();
+  for(const k of keys)try{
+   localStorage.removeItem(k);
+   if(localStorage.getItem(k)!==null)ok=false
+  }catch{ok=false}
+  if(pair){
+   const tag=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+   try{
+    const next={all:all?tag:revision.all,duo:tag};
+    localStorage.setItem(signal,JSON.stringify(next));revision=next
+   }catch{ok=false}
+  }
+  if(!ok)safe=false;
+  release(scope,false,keep);
+  if(ok)toast(L(guest?'resetGuestDone':'resetDone'));
+  else dialog(T('reset'),`<p>${L('resetFailed')}</p>`+action('close',T('close'),'outline big'),'resetFailed')
+ }
+ return {open,confirm,clear,current}
 })();
 document.addEventListener('toggle',Bridges11.opened,true);
 document.addEventListener('click',e=>{
@@ -28856,8 +29135,9 @@ document.addEventListener('click',e=>{
  }
  case 'redo':state.quiz.long=[];save();step=0;mode='long';if(view==='quiz')main.innerHTML=tests();question();break;
  case 'prevQ':if(step>0){step--;question()}break;
- case 'reset':popup(`<div class="inner"><h2>${L('thisRun')}</h2>${actText('close','cancel',null,'solid big')+actText('clear','yes',null,'outline big')}</div>`);break;
- case 'clear':forgetCurrent();break;
+ case 'reset':ParkReset.open();break;
+ case 'resetScope':ParkReset.confirm(v);break;
+ case 'clear':ParkReset.clear();break;
  case 'resumeSlot':resumeSlot(i);break;
  case 'backTrip':if(hasPlay())continueGame();break;
  case 'entry':selectAge(v);break;

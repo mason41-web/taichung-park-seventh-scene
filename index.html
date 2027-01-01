@@ -2481,6 +2481,10 @@ body[data-scene=duo] #tools{gap:6px}
 .rbReverse{display:grid;place-items:center;padding:1em;min-height:270px;background:repeating-linear-gradient(0deg,#dfc68d30 0 1px,transparent 1px 32px),#fbf0d1;color:#703b23;text-align:center}
 .rbReverse .ic{font-size:1.8em}
 .rbEnd .rbSpread{text-align:center}
+.rbMeetQuestion{max-width:760px;margin:1em auto;padding:clamp(14px,3vw,26px);background:#edf4e8;border-block:1px solid #99b39a;color:#123f35;text-align:center}
+.rbMeetQuestion h2{display:flex;align-items:center;justify-content:center;gap:.5em;color:#80411e;font-size:1em;line-height:1.45}
+.rbMeetQuestion h2 .ic{flex:none;width:1.35em;height:1.35em}
+.rbMeetQuestion p{max-width:33em;margin:.5em auto 0;font:700 1.18em/1.65 var(--serif);text-wrap:balance}
 #rbAudio{color:#fff9e9;background:#15483e;border-radius:12px;padding:.8em;overflow-wrap:anywhere}
 #rbAudio small{display:block;margin-bottom:.6em;color:#f8e4bb}
 #rbAudio .qaTimer{flex-wrap:wrap;gap:5px;justify-content:space-between}
@@ -15813,6 +15817,24 @@ const dictionary={
   "公園では同じ場所に立って、お互いに一つずつ気づいたものを指さしてみましょう。",
   "공원에서 같은 곳에 서서 각자 눈에 들어온 것 하나씩을 가리켜 주세요."
  ],
+ "rbMeetTurn": [
+  "輪流問問彼此",
+  "Take turns asking each other",
+  "Bergantianlah bertanya",
+  "Hãy lần lượt hỏi nhau",
+  "Magsalitan kayong magtanong",
+  "お互いに聞いてみましょう",
+  "서로 번갈아 물어보세요"
+ ],
+ "rbMeetQuestion": [
+  "在你長大的地方，假日會約朋友在哪裡見面？",
+  "When you were growing up, where did you and your friends meet up on days off?",
+  "Di tempat kamu tumbuh besar, biasanya kamu janjian bertemu teman di mana saat hari libur?",
+  "Ở nơi bạn lớn lên, vào những ngày nghỉ, bạn thường hẹn gặp bạn bè ở đâu?",
+  "Sa lugar na kinalakihan mo, saan kayo karaniwang nagkikita ng mga kaibigan mo kapag walang pasok?",
+  "あなたが育ったところでは、休みの日に友だちとどこで待ち合わせていましたか？",
+  "어릴 때 살던 동네에서 쉬는 날이면 친구들과 주로 어디서 만나기로 했나요?"
+ ],
  "rbReturn": [
   "回到六景地圖",
   "Return to the six stops",
@@ -25752,6 +25774,12 @@ const Duo10=(()=>{
     ${ctx?ctx.footer:review?go('dMap',L('rbReturn'),'map'):go('dFile',L(n===6?'rbRemember':'rbConfirm'),n===6?'picture':'book')}
    </div></div></section>`
  }
+ function meetQuestion(){
+  return `<section class="rbMeetQuestion">
+   <h2>${ic('duet')}<span>${L('rbMeetTurn')}</span></h2>
+   <p>${L('rbMeetQuestion')}</p>
+  </section>`
+ }
  function painting(ctx){
   const flipped=ctx?ctx.back:back;
   return `<div class="rbEnd">${head(L('rbPage'),'',L('rbComplete')+'　·　'+L('dFiction'))}
@@ -25759,7 +25787,7 @@ const Duo10=(()=>{
     ${flipped?`<div class="rbReverse"><div>${ic('mail')}<blockquote>${L('rbInk')}</blockquote></div></div>`:rbDrawing(6)}
     <div>${ribbon(ctx?.cleared)}<p>${L(flipped?'rbWalk':'rbFinal')}</p>
     ${flipped?'':go('dFlip',L(ctx&&!ctx.ready?'rbReveal':'eiTurn'),'switch')+sub('dMap',L('rbReturn'),'map')}</div>
-   </div>${flipped&&(ctx?ctx.ready:true)?Twin10.story(ctx?ctx.twin:twins())+ParkInk.won()+Eight10.entry():''}
+   </div>${flipped&&(ctx?ctx.ready:true)?Twin10.story(ctx?ctx.twin:twins())+meetQuestion()+ParkInk.won()+Eight10.entry():''}
    ${flipped?'<div class="twBack">'+go('dFlip',L('rbBack'),'switch')+sub('dMap',L('rbReturn'),'map')+'</div>':''}</div>`
  }
  function relayClick(a,i){
